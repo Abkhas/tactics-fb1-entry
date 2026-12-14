@@ -1,6 +1,6 @@
 [
-  { "name": "1-title.png", "query": "" },
-  { "name": "2-battle.png", "query": "?shot=combo" },
+  { "name": "1-cover.png", "query": "?shot=cover" },
+  { "name": "2-combo.png", "query": "?shot=combo" },
   { "name": "3-campaign.png", "query": "?shot=campaign" },
   { "name": "4-victory.png", "query": "?shot=victory" }
 ]

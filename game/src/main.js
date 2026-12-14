@@ -1,9 +1,9 @@
 // The game controller: the screen state machine (title, menu, campaign, battle, victory,
 // defeat), the click/keyboard handlers the input module calls, and the run's persistent state
 // (gold, medals, relics, the map you are on). Everything is drawn by render.js, and the shot
-// scenes from shots.js can be forced with ?shot=combo|campaign|victory.
+// scenes from shots.js can be forced with ?shot=cover|combo|campaign|victory|defeat.
 
-import { Renderer } from './render.js';
+import { Renderer, contentLedger } from './render.js';
 import { attachInput } from './input.js';
 import { Battle } from './battle.js';
 import { CAMPAIGN, MAP_BY_ID } from './data/maps.js';
@@ -14,7 +14,7 @@ import { SKILL_BY_ID } from './data/skills.js';
 import { reachable } from './board.js';
 import { isAlive as alive } from './units.js';
 import { gridDistance } from './iso.js';
-import { comboScene, campaignScene, victoryScene, defeatScene } from './shots.js';
+import { coverScene, comboScene, campaignScene, victoryScene, defeatScene } from './shots.js';
 
 export class Game {
   constructor(canvas) {
@@ -50,7 +50,12 @@ export class Game {
   }
 
   startShot(name) {
-    if (name === 'combo') {
+    if (name === 'cover') {
+      this.battle = coverScene();
+      this.screen = 'battle';
+      this.selectedSkill = this.battle.active?.skills?.[0] ?? null;
+      this.shotMode = true;
+    } else if (name === 'combo') {
       this.battle = comboScene();
       this.screen = 'battle';
       this.selectedSkill = this.battle.active?.skills?.[0] ?? null;
@@ -319,6 +324,10 @@ function drawTitle(renderer, time, intro) {
   ctx.fillStyle = '#1b3b4a';
   ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
   ctx.fillText('Click to begin', cx, cy + Math.min(64, r.width / 10) + 78);
+  // The content ledger: the promise's own counts, at the foot of the screen.
+  ctx.font = '11px "Trebuchet MS", sans-serif';
+  ctx.fillStyle = '#4a6b78';
+  ctx.fillText(contentLedger(), cx, r.height - 36);
   ctx.restore();
 }
 
@@ -382,6 +391,11 @@ function drawCampaign(renderer, campaign) {
     ctx.textAlign = 'center';
     ctx.fillText(m.name.split(' ')[0], mx + 14, mrow + 30);
   });
+  // The content ledger at the panel's foot.
+  ctx.textAlign = 'left';
+  ctx.font = '11px "Trebuchet MS", sans-serif';
+  ctx.fillStyle = 'rgba(27,59,74,0.55)';
+  ctx.fillText(contentLedger(), x + 24, y + r.height - 80 - 20);
   ctx.restore();
 }
 

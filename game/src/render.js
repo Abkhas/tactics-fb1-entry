@@ -5,7 +5,22 @@ import { VIEW, ISO, PALETTE, FONT, LAYOUT } from './config.js';
 import { tileToScreen, diamond, depthOrder, gridDistance } from './iso.js';
 import { heightOf, wetCount, WATER } from './board.js';
 import { hasBuff, statOf } from './units.js';
-import { SKILL_BY_ID } from './data/skills.js';
+import { SKILL_BY_ID, SKILLS } from './data/skills.js';
+import { CLASSES } from './data/classes.js';
+import { FOES, BOSSES } from './data/foes.js';
+import { MAPS_BUILT } from './data/maps.js';
+import { TERRAINS } from './data/terrains.js';
+import { RELICS, RUNES, EDICTS } from './data/relics.js';
+import { MEDALS } from './data/medals.js';
+
+/** The content ledger, in the promised order: every number is the live data's own count. */
+export function contentLedger() {
+  return [
+    `${CLASSES.length} classes`, `${SKILLS.length} skills`, `${RELICS.length} relics`, `${RUNES.length} runes`,
+    `${FOES.length} foes`, `${BOSSES.length} bosses`, `${MAPS_BUILT.length} maps`, `${TERRAINS.length} terrains`,
+    `${EDICTS.length} edicts`, `${MEDALS.length} medals`,
+  ].join(' · ');
+}
 
 const TIDE_COLORS = ['#e9f6e2', '#8fd8e8', '#4fb8d8', '#2f8fc0'];
 
@@ -434,13 +449,20 @@ export class Renderer {
       wrapText(ctx, 'End the turn and gain 1 AP back.', wx + 10, y + 30, 58, 10, 2);
     }
 
-    // Log lines: the last four, above the footer on the left.
-    const logLines = battle.log.slice(-4);
+    // The content ledger, right-aligned in the footer band above the order cards.
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(27,59,74,0.55)';
+    ctx.font = `9px ${FONT}`;
+    ctx.fillText(contentLedger(), this.width - pad - 4, this.height - 96);
+
+    // Log lines: the last six, on a soft panel above the footer on the left.
+    const logLines = battle.log.slice(-6);
+    this.panel(pad, this.height - 208, 470, 84);
     logLines.forEach((line, i) => {
-      ctx.fillStyle = 'rgba(27,59,74,0.72)';
+      ctx.fillStyle = 'rgba(27,59,74,0.82)';
       ctx.font = `10px ${FONT}`;
       ctx.textAlign = 'left';
-      ctx.fillText(line, pad + 4, this.height - 168 + i * 12);
+      ctx.fillText(line, pad + 10, this.height - 192 + i * 12);
     });
 
     // Banner for the end of a battle.

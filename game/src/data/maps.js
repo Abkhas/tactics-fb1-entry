@@ -79,9 +79,29 @@ const MAPS = [
   { id: 'the_undertow', name: 'The Undertow', chapter: 8, kind: 'boss', rows: ['xxxxxxxxxxx', 'x.........x', 'x.xxxxxxx.x', 'x.x.....x.x', 'x.x..s..x.x', 'x.x.....x.x', 'x.xxxxxxx.x', 'x.........x', 'xxxxxxxxxxx'], tide: 6, foes: { abyss_maw: 1 }, boss: 'the_undertow', party: 7, shrine: null },
 ];
 
+/** The terraces of a map: the sea floor at the edge, the old reef rising one step per ring
+ *  inward, and the shrine altar a step above the rest. Ritual maps rise two steps so the
+ *  shrine court stays readable; the deep maps rise three. Painted lift digits win. */
+function terraces(board) {
+  const lift = board.lift.slice();
+  const roof = board.shrineTile >= 0 ? 2 : 3;
+  for (let y = 0; y < ROWS; y += 1) {
+    for (let x = 0; x < COLS; x += 1) {
+      if (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1) continue;
+      const ring = Math.min(x, y, COLS - 1 - x, ROWS - 1 - y);
+      const i = y * COLS + x;
+      lift[i] = Math.max(lift[i], Math.min(ring, roof));
+    }
+  }
+  if (board.shrineTile >= 0) lift[board.shrineTile] = roof + 1;
+  return lift;
+}
+
 export const MAPS_BUILT = MAPS.map((map) => {
   const board = paint(map.rows, KEYS);
-  return { ...map, board, start: { x: Math.floor(COLS / 2), y: ROWS - 1 } };
+  board.lift = terraces(board);
+  // Land on the shore row, one ring above the flooded sea floor, not in the water itself.
+  return { ...map, board, start: { x: Math.floor(COLS / 2), y: ROWS - 2 } };
 });
 
 export const MAP_BY_ID = new Map(MAPS_BUILT.map((map) => [map.id, map]));

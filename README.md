@@ -12,7 +12,7 @@ into each other, and drowns whatever it traps. Spend AP on moves and priced orde
 build morale and combo by landing hits and kills, and read the boss telegraph before
 it lands.
 
-![The battlefield](screenshots/2-battle.png)
+![The battlefield](screenshots/1-cover.png)
 
 ## Play
 
