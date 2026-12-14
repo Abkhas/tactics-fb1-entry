@@ -389,7 +389,7 @@ function drawCampaign(renderer, campaign) {
     ctx.fillStyle = earned ? '#1b3b4a' : 'rgba(27,59,74,0.35)';
     ctx.font = '9px "Trebuchet MS", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(m.name.split(' ')[0], mx + 14, mrow + 30);
+    ctx.fillText(medalLabel(m.name), mx + 14, mrow + 30);
   });
   // The content ledger at the panel's foot.
   ctx.textAlign = 'left';
@@ -437,7 +437,7 @@ function drawVictory(renderer, battle, run) {
     ctx.fill();
     ctx.fillStyle = earned ? '#1b3b4a' : 'rgba(27,59,74,0.3)';
     ctx.font = '9px "Trebuchet MS", sans-serif';
-    ctx.fillText(m.name.split(' ')[0], mx, r.height / 2 + 96);
+    ctx.fillText(medalLabel(m.name), mx, r.height / 2 + 96);
   });
   ctx.fillStyle = '#1b3b4a';
   ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
@@ -463,6 +463,12 @@ function drawDefeat(renderer, battle) {
   ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
   ctx.fillText('Click to try again', r.width / 2, r.height / 2 + 40);
   ctx.restore();
+}
+
+/** A medal's short label: both words when they fit under the icon, else the first. */
+function medalLabel(name) {
+  const [first, second] = name.split(' ');
+  return second && first.length + second.length + 1 <= 12 ? `${first} ${second}` : first;
 }
 
 function roundRect(ctx, x, y, w, h, r) {

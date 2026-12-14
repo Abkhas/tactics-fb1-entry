@@ -129,10 +129,11 @@ export function campaignScene() {
   return { chapters, medals: MEDALS, earned, relics: RELICS.slice(0, 4), random };
 }
 
-/** The defeat screen: a lost battle on the shoals. */
+/** The defeat screen: a lost battle on the shoals, the party down, the tide over the reef. */
 export function defeatScene() {
   const battle = new Battle(MAP_BY_ID.get('tidebreak_shoals'), { seed: 9, level: 1 });
-  for (const unit of battle.players) unit.hp = 0;
+  for (let i = 0; i < 9 && battle.board.tide < 3; i += 1) riseTide(battle.board, []);
+  for (const unit of battle.units.filter((u) => u.team === 'player')) unit.hp = 0;
   battle.over = 'lose';
   battle.push({ type: 'end', text: 'You lose.' });
   return battle;
