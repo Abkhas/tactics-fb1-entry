@@ -34,12 +34,15 @@ export function attachInput(canvas, game) {
     state.down = false;
     const cell = pick(event);
     if (cell) game.onClick(cell);
+    // The title, campaign and end screens have no board to pick: any click works there.
+    else if (game.screen !== 'battle') game.onClick(null);
     else if (state.mouse.y > canvas.clientHeight - 80) game.onFooterClick(state.mouse.x, state.mouse.y);
   });
   canvas.addEventListener('touchstart', (event) => {
     event.preventDefault();
     const cell = pick(event);
     if (cell) game.onClick(cell);
+    else if (game.screen !== 'battle') game.onClick(null);
   }, { passive: false });
 
   window.addEventListener('keydown', (event) => {
