@@ -2,28 +2,40 @@
 //   combo     a mid-battle board with a chain push mid-combo and the HIT/DMG/KILL log
 //   campaign  the campaign map screen with the 8 chapters and their medals
 //   victory   the victory screen with medals, relics and the run's tally
+//   defeat    the defeat screen after a lost battle
 // Each scene builds a battle, plays a fixed script of orders, and hands it to the renderer.
 
 import { Battle } from './battle.js';
+import { isWalkable } from './board.js';
 import { MAP_BY_ID, CAMPAIGN } from './data/maps.js';
 import { MEDALS } from './data/medals.js';
 import { RELICS } from './data/relics.js';
 import { createRandom, hashSeed } from './random.js';
 
-export const SHOTS = ['combo', 'campaign', 'victory'];
+export const SHOTS = ['combo', 'campaign', 'victory', 'defeat'];
 
 /** Build the combo scene: Tidebreak Shoals, party pushed north, a chain in progress. */
 export function comboScene() {
   const battle = new Battle(MAP_BY_ID.get('tidebreak_shoals'), { seed: 21, level: 2 });
-  // A scripted turn: the Warden shoves a crawler into a hound, the Tidecaller pulls it back.
+  // A scripted turn: foes are drawn into reach, the Warden shoves one into the next,
+  // then the Tidecaller surges the other.
   const warden = battle.players.find((u) => u.classId === 'warden');
   const caller = battle.players.find((u) => u.classId === 'tidecaller');
+  const wardenCell = battle.cellOf(warden);
+  const dist = (c) => Math.abs(c.x - wardenCell.x) + Math.abs(c.y - wardenCell.y);
+  const near = wardenCell
+    ? [...battle.board.cells].filter((c) => c.unit === null && isWalkable(c)).sort((a, b) => dist(a) - dist(b))
+    : [];
+  battle.enemies.slice(0, 2).forEach((foe, i) => {
+    const from = battle.cellOf(foe);
+    const spot = near[i * 2];
+    if (from && spot) { from.unit = null; spot.unit = foe; }
+  });
   const foe = battle.enemies[0];
   const second = battle.enemies[1];
   if (warden && foe) {
     const cell = battle.cellOf(foe);
-    const beside = battle.board.cells.find((c) => c.unit === warden);
-    if (cell && beside) battle.useSkill(warden, 'warden_shove', cell);
+    if (cell) battle.useSkill(warden, 'warden_shove', cell);
   }
   if (caller && second) {
     const cell = battle.cellOf(second);
@@ -46,6 +58,15 @@ export function campaignScene() {
   }
   const earned = MEDALS.slice(0, 5).map((m) => m.id);
   return { chapters, medals: MEDALS, earned, relics: RELICS.slice(0, 4), random };
+}
+
+/** The defeat screen: a lost battle on the shoals. */
+export function defeatScene() {
+  const battle = new Battle(MAP_BY_ID.get('tidebreak_shoals'), { seed: 9, level: 1 });
+  for (const unit of battle.players) unit.hp = 0;
+  battle.over = 'lose';
+  battle.push({ type: 'end', text: 'You lose.' });
+  return battle;
 }
 
 /** The victory screen: a won battle plus medals, relics and the tally. */

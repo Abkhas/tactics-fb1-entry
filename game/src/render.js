@@ -417,7 +417,7 @@ export class Renderer {
       ctx.fillText(skill.name, x + 8, y + 16);
       ctx.font = `9px ${FONT}`;
       ctx.fillStyle = PALETTE.inkSoft;
-      wrapText(ctx, skill.text, x + 8, y + 30, bw - 14, 10, 3);
+      wrapText(ctx, skill.text, x + 8, y + 30, bw - 14, 10, 2);
       ctx.fillStyle = '#f0b040';
       ctx.font = `bold 10px ${FONT}`;
       ctx.fillText(`${skill.ap} AP`, x + 8, y + 54);
@@ -431,7 +431,7 @@ export class Renderer {
       ctx.fillText('Wait', wx + 10, y + 16);
       ctx.fillStyle = PALETTE.inkSoft;
       ctx.font = `9px ${FONT}`;
-      wrapText(ctx, 'End the turn and gain 1 AP back.', wx + 10, y + 30, 58, 10, 3);
+      wrapText(ctx, 'End the turn and gain 1 AP back.', wx + 10, y + 30, 58, 10, 2);
     }
 
     // Log lines: the last four, above the footer on the left.

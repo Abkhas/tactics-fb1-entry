@@ -14,7 +14,7 @@ import { SKILL_BY_ID } from './data/skills.js';
 import { reachable } from './board.js';
 import { isAlive as alive } from './units.js';
 import { gridDistance } from './iso.js';
-import { comboScene, campaignScene, victoryScene } from './shots.js';
+import { comboScene, campaignScene, victoryScene, defeatScene } from './shots.js';
 
 export class Game {
   constructor(canvas) {
@@ -60,7 +60,12 @@ export class Game {
       this.shotMode = true;
     } else if (name === 'victory') {
       this.battle = victoryScene();
+      this.run.medals = new Set(MEDALS.slice(0, 3).map((m) => m.id));
       this.screen = 'victory';
+      this.shotMode = true;
+    } else if (name === 'defeat') {
+      this.battle = defeatScene();
+      this.screen = 'defeat';
       this.shotMode = true;
     }
   }
@@ -404,11 +409,14 @@ function drawVictory(renderer, battle, run) {
     'The tide falls back. For now.',
   ];
   lines.forEach((line, i) => ctx.fillText(line, r.width / 2, r.height / 2 - 30 + i * 26));
-  // Medal icons earned this run.
-  const medals = MEDALS.slice(0, 6);
+  // Medal icons: the run's earned ones first, so the strip matches the count above.
+  const medals = [
+    ...MEDALS.filter((m) => run.medals.has(m.id)),
+    ...MEDALS.filter((m) => !run.medals.has(m.id)),
+  ].slice(0, 6);
   medals.forEach((m, i) => {
     const mx = r.width / 2 - 150 + i * 60;
-    const earned = run.medals.has(m.id) || i < 3;
+    const earned = run.medals.has(m.id);
     ctx.fillStyle = earned ? '#f0b040' : 'rgba(27,59,74,0.1)';
     ctx.beginPath();
     ctx.arc(mx, r.height / 2 + 70, 14, 0, Math.PI * 2);
